@@ -9,6 +9,26 @@
 No extra Python or Node packages are needed. Model: `gpt-5.6-luna`; optional override: `OPENAI_MODEL`.
 The AI connects through getKey(), called only on the server. `keygen.py` is used by Python; `minddo-key.js` supplies the Node.js helper and `withOpenAIKey()` wrapper for Node 22+.
 
+## Put online in the owner’s Vercel account
+
+1. The repository owner reviews and merges https://github.com/mandy20160209/SwimCoach/pull/1 into their `main` branch.
+2. In **their own Vercel account/team**, choose Add New → Project and import `mandy20160209/SwimCoach`. Give Vercel access to that repository if requested. Do not import the contributor’s fork into a different account.
+3. Use the repository root (`./`) as Root Directory and **Other** as the framework preset. `vercel.json` already supplies the build command, output directory, Python function settings, and function duration. Leave build/output overrides off; remove old conflicting dashboard overrides if this is an existing project.
+4. Add exactly these server environment variables in Project Settings → Environment Variables: `KEYGEN_URL` and `KEYGEN_TOKEN`. Enter their real values directly in Vercel, never in source code or chat. Enable Production; also enable Preview if the owner wants working preview AI. No OpenAI API key, database, Vercel token, or other environment variable is required. `OPENAI_MODEL` is optional; the tested default is `gpt-5.6-luna`.
+5. Deploy. After changing environment variables, redeploy so the function receives them. Open the HTTPS site, choose a level, think first, and ask a question to check the owner’s online environment.
+
+Vercel serves the five browser assets from the generated `public/` folder and runs `api/coach.py` at `/api/coach`. `node scripts/build-public.mjs` copies an explicit list of assets, never the whole project. The function includes BRIEF.md and the shared Python AI/key helpers. Python 3.12 and Node 22 are specified in the repository. No extra packages are needed.
+
+Online, the Python function reads KEYGEN_URL and KEYGEN_TOKEN only from Vercel’s environment and calls getKey() on the server. It never reads `.env`. The optional Node helper also skips `.env` when running on Vercel. `.gitignore`, `.vercelignore`, function exclusions, and the public asset list keep `.env`, logs, and credentials out of GitHub and deployment uploads/public assets.
+
+Saving still uses localStorage through storage.js. The online domain starts with its own browser progress; localhost progress does not transfer automatically. No database is added.
+
+Vercel may ask the owner to authorize a preview deployment from this fork. Keep fork protection enabled; the simplest production route is to merge the reviewed pull request and deploy the owner’s main branch. Camera access online uses Vercel’s HTTPS URL and still requires the swimmer’s browser permission.
+
+Deployment readiness checks passed: five Node checks, ten Python checks, public asset packaging, and a new real AI answer in the local browser. The hosted handler was tested with synthetic environment values and mocked external services, including a missing-variable check proving it does not fall back to local .env. An actual owner-account deployment remains to be checked by the owner after import; this work does not create a Vercel project in the contributor’s account.
+
+Official setup references: https://vercel.com/docs/functions/runtimes/python/api-directory and https://vercel.com/docs/project-configuration/vercel-json
+
 ## What’s done
 
 - Saved the supplied project brief in BRIEF.md and included it as system instructions with every AI request.
@@ -51,8 +71,8 @@ The required on-demand browser permission is included in MVP; additional camera 
 
 ## Checks completed
 
-- Eight Python checks: brief/safety instructions, photo consent and format validation, level/think-first validation, one 401 refresh, safe answer response, cache expiration, MindDo service errors, server-only error logging.
-- Three Node checks: Node key caching/error/refresh flow, progress persistence with no photo/key data, and unavailable browser storage.
+- Initial eight Python checks: brief/safety instructions, photo consent and format validation, level/think-first validation, one 401 refresh, safe answer response, cache expiration, MindDo service errors, server-only error logging.
+- Initial three Node checks: Node key caching/error/refresh flow, progress persistence with no photo/key data, and unavailable browser storage.
 - Browser: real photo and text AI answers, loading/disabled controls, lesson player, safety quiz, and saved progress after reload. Photo cleared after reload.
 - Camera hardware permission/capture and a real swimmer’s photo require user testing. No real people’s photos were used in checks.
 

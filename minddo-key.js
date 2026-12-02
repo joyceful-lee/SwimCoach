@@ -1,7 +1,7 @@
 // Server only. Node 22+, no packages. Never import this file in the page.
 import { existsSync } from 'node:fs';
 const envPath = new URL('./.env', import.meta.url);
-if (existsSync(envPath)) process.loadEnvFile(envPath);
+if (process.env.VERCEL !== '1' && existsSync(envPath)) process.loadEnvFile(envPath);
 
 let cached = null;
 let pending = null;
